@@ -12,6 +12,8 @@ extFlags    DWORD   ?
 vendorID    BYTE    12 DUP (?)
 
         .CONST
+feat_label  BYTE    0Dh, 0Ah, "Feature flags (ECX):", 0Dh, 0Ah
+ext_label   BYTE    0Dh, 0Ah, "Extended feature flags (EBX):", 0Dh, 0Ah
 nl          BYTE    0Dh, 0Ah
 one         BYTE    "1"
 zero        BYTE    "0"
@@ -52,10 +54,14 @@ start   PROC
         cpuid
         mov     featFlags, ecx
 
+        lea     rcx, feat_label
+        mov     edx, LENGTHOF feat_label
+        call    print
+
         ; Print value in featFlags as a binary string
         mov     ecx, 32         ; Counter (32 bits)
 print_bits:
-        shl     featFlags, 1          ; Shift 1 bit at a time and test for carry
+        shl     featFlags, 1    ; Shift 1 bit at a time and test for carry
         jc      print_bit_one   ; If CF = 1, print '1'
         push    rcx
         lea     rcx, zero
@@ -75,7 +81,6 @@ print_bit_one:
         jnz     print_bits
         jmp     done
 done:
-        ; Print newline
         lea     rcx, nl
         mov     edx, LENGTHOF nl
         call    print
@@ -91,6 +96,36 @@ done:
         mov     eax, 7h
         cpuid
         mov     extFlags, ebx
+
+        lea     rcx, ext_label
+        mov     edx, LENGTHOF ext_label
+        call    print
+
+        mov     ecx, 32         ; Counter (32 bits)
+print_ext_bits:
+        shl     extFlags, 1
+        jc      print_ext_bit_one
+        push    rcx
+        lea     rcx, zero
+        mov     edx, 1
+        call    print
+        pop     rcx
+        dec     ecx
+        jnz     print_ext_bits
+        jmp     done_ext
+print_ext_bit_one:
+        push    rcx
+        lea     rcx, one
+        mov     edx, 1
+        call    print
+        pop     rcx
+        dec     ecx
+        jnz     print_ext_bits
+done_ext:
+        lea     rcx, nl
+        mov     edx, LENGTHOF nl
+        call    print
+
 skip7h:
 
         pop     rbx
