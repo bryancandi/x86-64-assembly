@@ -46,10 +46,19 @@ start   PROC
         ; Bits set in ECX:
         ; 0  - SSE3 supported
         ; 1  - PCLMULQDQ support
-        ; 9  - SSSE3 support
-        ; 19 - SSE4.1 support
-        ; 20 - SSE4.2 support
-        ; 28 - AVX support
+        ; 9  - SSSE3 supported
+        ; 12 - FMA supported
+        ; 19 - SSE4.1 supported
+        ; 20 - SSE4.2 supported
+        ; 23 - POPCNT supported
+        ; 25 - AES supported
+        ; 28 - AVX supported
+        ;
+        ; Bits set in EDX (not printed):
+        ; 0  - FPU on-chip
+        ; 23 - MMX supported
+        ; 25 - SSE supported
+        ; 26 - SSE2 supported
         mov     eax, 1h
         cpuid
         mov     featFlags, ecx
@@ -87,9 +96,10 @@ done:
 
         ; Intel cpuid Extended Feature Flags (EAX = 7, ECX = 0)
         ; Bits set in EBX:
-        ; 3 - Bit Manipulation Instruction Set 1
-        ; 5 - AVX2 support
-        ; 8 - Bit Manipulation Instruction Set 2
+        ; 3  - Bit Manipulation Instruction Set 1 supported
+        ; 5  - AVX2 supported
+        ; 8  - Bit Manipulation Instruction Set 2 supported
+        ; 16 - AVX-512F supported (foundation)
         cmp     maxLeaf, 7h     ; Leaf 7h supported by CPU?
         jb      skip7h
         xor     ecx, ecx
